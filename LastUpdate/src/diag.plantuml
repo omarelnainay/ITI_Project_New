@@ -1,0 +1,354 @@
+@startuml UpdatedRestaurantSystem
+
+' Define classes from original diagram
+class Student {
+    - name : String
+    - studentId : String
+    - password : String
+    - loyaltyPoints : int
+    - orders : List<Order>
+
+    + Student(name : String, studentId : String, password : String)
+}
+
+class StudentManager {
+    - students : Map<String, Student>
+    - loggedInStudent : Student
+
+    + register(name : String, studentId : String, password : String) : boolean
+    + login(studentId : String, password : String) : boolean
+    + logout() : void
+    + getStudentById(studentId : String) : Student
+    + getAllStudents() : Iterable<Student>
+}
+
+class MenuManager {
+    - menuItems : List<MenuItem>
+
+    + addMenuItem(item : MenuItem) : void
+    + editMenuItem(name : String, newItem : MenuItem) : boolean
+    + removeMenuItem(name : String) : boolean
+    + getMenuItemByName(name : String) : MenuItem
+}
+
+class MenuItem {
+    - name : String
+    - description : String
+    - price : double
+    - category : String
+
+    + MenuItem(name : String, description : String, price : double, category : String)
+}
+
+class Order {
+    - nextOrderId : int <<static>>
+    - orderId : int
+    - items : List<MenuItem>
+    - studentId : String
+    - total : double
+    - status : String
+
+    + Order(studentId : String)
+    + addItem(item : MenuItem) : void
+    + setStatus(status : String) : void
+}
+
+class OrderProcessor {
+    - orders : List<Order>
+    - menuProvider : IMenuProvider
+    - loyaltyProgram : ILoyaltyProgram
+
+    + OrderProcessor(menuProvider : IMenuProvider, loyaltyProgram : ILoyaltyProgram)
+    + createOrder(student : Student) : Order
+    + placeOrder(order : Order, student : Student) : void
+    + getPendingOrders() : List<Order>
+    + getAllOrders() : List<Order>
+    + getOrderById(orderId : int) : Order
+}
+
+class LoyaltyProgram {
+    + awardPoints(student : Student, orderTotal : double) : void
+    + redeemPointsForDiscount(student : Student, points : int) : boolean
+    + redeemPointsForFreeCoffee(student : Student) : boolean
+}
+
+class Staff {
+    - menuManager : MenuManager
+    - orderProcessor : OrderProcessor
+    - notificationSystem : NotificationSystem
+
+    + Staff(menuManager: MenuManager, orderProcessor: OrderProcessor, notificationSystem: NotificationSystem)
+    + markOrderPreparing(orderId: int) : void
+    + markOrderReady(orderId: int) : void
+    + getPendingOrders() : List<Order>
+}
+
+class NotificationSystem {
+    - notifications : List<String>
+
+    + notifyStudent(message: String) : void
+    + getNotifications() : List<String>
+    + clearNotifications() : void
+}
+
+class ReportManager {
+    - orderProcessor : OrderProcessor
+
+    + ReportManager(orderProcessor : OrderProcessor)
+    + getTotalSales() : double
+    + getTotalLoyaltyRedemptions(studentManager : StudentManager) : int
+}
+
+' NEW CLASSES - Payment System
+class PaymentSystem {
+    - paymentMethods : List<IPaymentMethod>
+
+    + PaymentSystem()
+    + addPaymentMethod(method : IPaymentMethod) : void
+    + processPayment(amount : double, method : IPaymentMethod) : boolean
+}
+
+class CashPayment {
+    + processPayment(amount : double) : boolean
+    + getPaymentType() : String
+}
+
+class CreditCardPayment {
+    - cardNumber : String
+    - expiryDate : String
+    - cvv : String
+
+    + CreditCardPayment(cardNumber : String, expiryDate : String, cvv : String)
+    + processPayment(amount : double) : boolean
+    + getPaymentType() : String
+}
+
+class VisaPayment {
+    - cardNumber : String
+    - expiryDate : String
+    - cvv : String
+
+    + VisaPayment(cardNumber : String, expiryDate : String, cvv : String)
+    + processPayment(amount : double) : boolean
+    + getPaymentType() : String
+}
+
+class MobilePayment {
+    - phoneNumber : String
+    - provider : String
+
+    + MobilePayment(phoneNumber : String, provider : String)
+    + processPayment(amount : double) : boolean
+    + getPaymentType() : String
+}
+
+' NEW CLASSES - Repository System
+class FileRepository {
+    - filePath : String
+
+    + FileRepository(filePath : String)
+    + save(data : Object) : boolean
+    + load() : Object
+    + delete() : boolean
+}
+
+' NEW CLASSES - Loyalty Redemption Strategies
+class FreeCoffee {
+    + redeem(student : Student) : boolean
+    + getRequiredPoints() : int
+    + getRewardName() : String
+}
+
+class FreeIceCream {
+    + redeem(student : Student) : boolean
+    + getRequiredPoints() : int
+    + getRewardName() : String
+}
+
+class FreePizza {
+    + redeem(student : Student) : boolean
+    + getRequiredPoints() : int
+    + getRewardName() : String
+}
+
+class FreeWaffel {
+    + redeem(student : Student) : boolean
+    + getRequiredPoints() : int
+    + getRewardName() : String
+}
+
+class FreeDonates {
+    + redeem(student : Student) : boolean
+    + getRequiredPoints() : int
+    + getRewardName() : String
+}
+
+' NEW CLASSES - Additional Components
+class NotificationList {
+    - notifications : List<String>
+
+    + addNotification(message : String) : void
+    + getNotifications() : List<String>
+    + clearNotifications() : void
+}
+
+class MenuItemCategory {
+    <<enumeration>>
+    PIZZA
+    SANDWICHES
+    SNACKS
+    HOT_DRINKS
+    COLD_DRINKS
+    ICECREAM
+    DESSERTS
+}
+
+' Define interfaces from original diagram
+interface ILoyaltyProgram {
+    + awardPoints(student : Student, orderTotal : double) : void
+    + redeemPointsForDiscount(student : Student, points : int) : boolean
+    + redeemPointsForFreeCoffee(student : Student) : boolean
+}
+
+interface IMenuProvider {
+    + getMenuItems() : List<MenuItem>
+    + getMenuItemByName(name : String) : MenuItem
+}
+
+interface IStudentRepository {
+    + getStudentById(studentId : String) : Student
+}
+
+interface IReportManager {
+    + getTotalSales() : double
+    + getTotalLoyaltyRedemptions(studentManager : StudentManager) : int
+}
+
+interface IStaff {
+    + markOrderPreparing(orderId : String) : void
+    + markOrderReady(orderId : String) : void
+    + getPendingOrders() : List<Order>
+}
+
+interface IStudentManager {
+    + boolean register(String name, String studentId, String password)
+    + boolean login(String studentId, String password)
+    + void logout()
+}
+
+' NEW INTERFACES - Payment System
+interface IPaymentMethod {
+    + processPayment(amount : double) : boolean
+    + getPaymentType() : String
+}
+
+' NEW INTERFACES - Repository System
+interface IRepository {
+    + save(data : Object) : boolean
+    + load() : Object
+    + delete() : boolean
+}
+
+' NEW INTERFACES - Data Serialization
+interface IDataSerializer {
+    + serialize(data : Object) : String
+    + deserialize(data : String) : Object
+}
+
+' NEW INTERFACES - Loyalty System Extensions
+interface ILoyaltyPointsManager {
+    + addPoints(student : Student, points : int) : void
+    + deductPoints(student : Student, points : int) : boolean
+    + getPoints(student : Student) : int
+}
+
+interface ILoyaltyRedemption {
+    + redeemPoints(student : Student, points : int) : boolean
+    + getAvailableRewards() : List<String>
+}
+
+interface ILoyaltyReport {
+    + getTotalPointsAwarded() : int
+    + getTotalPointsRedeemed() : int
+    + getTopRedeemers() : List<Student>
+}
+
+interface IredeemPoints {
+    + redeem(student : Student) : boolean
+    + getRequiredPoints() : int
+    + getRewardName() : String
+}
+
+' NEW INTERFACES - Menu System Extensions
+interface IMenuService {
+    + getMenuByCategory(category : MenuItemCategory) : List<MenuItem>
+    + searchMenuItems(keyword : String) : List<MenuItem>
+    + getPopularItems() : List<MenuItem>
+}
+
+' NEW INTERFACES - Report System Extensions
+interface ISalesReport {
+    + generateDailySalesReport() : String
+    + generateMonthlySalesReport() : String
+    + getTopSellingItems() : List<MenuItem>
+}
+
+' NEW INTERFACES - User Management
+interface IUserManager {
+    + authenticateUser(username : String, password : String) : boolean
+    + createUser(username : String, password : String, role : String) : boolean
+    + deleteUser(username : String) : boolean
+}
+
+' Define relationships from original diagram
+Student "1" -- "*" Order : has
+Order "*" -- "1" MenuItem : contains
+OrderProcessor --> IMenuProvider : uses
+OrderProcessor --> ILoyaltyProgram : uses
+ReportManager --> OrderProcessor : uses
+Staff --> MenuManager : uses
+Staff --> OrderProcessor : uses
+Staff --> NotificationSystem : uses
+LoyaltyProgram ..|> ILoyaltyProgram : implements
+MenuManager ..|> IMenuProvider : implements
+StudentManager ..|> IStudentRepository : implements
+StudentManager ..|> IStudentManager : implements
+ReportManager ..|> IReportManager : implements
+Staff ..|> IStaff : implements
+
+' NEW RELATIONSHIPS - Payment System
+PaymentSystem --> IPaymentMethod : uses
+CashPayment ..|> IPaymentMethod : implements
+CreditCardPayment ..|> IPaymentMethod : implements
+VisaPayment ..|> IPaymentMethod : implements
+MobilePayment ..|> IPaymentMethod : implements
+Order --> PaymentSystem : uses
+
+' NEW RELATIONSHIPS - Repository System
+FileRepository ..|> IRepository : implements
+StudentManager --> IRepository : uses
+MenuManager --> IRepository : uses
+OrderProcessor --> IRepository : uses
+
+' NEW RELATIONSHIPS - Loyalty System Extensions
+LoyaltyProgram ..|> ILoyaltyPointsManager : implements
+LoyaltyProgram ..|> ILoyaltyRedemption : implements
+LoyaltyProgram ..|> ILoyaltyReport : implements
+FreeCoffee ..|> IredeemPoints : implements
+FreeIceCream ..|> IredeemPoints : implements
+FreePizza ..|> IredeemPoints : implements
+FreeWaffel ..|> IredeemPoints : implements
+FreeDonates ..|> IredeemPoints : implements
+LoyaltyProgram --> IredeemPoints : uses
+
+' NEW RELATIONSHIPS - Menu System Extensions
+MenuManager ..|> IMenuService : implements
+MenuItem --> MenuItemCategory : uses
+
+' NEW RELATIONSHIPS - Notification System Extensions
+NotificationSystem --> NotificationList : uses
+
+' NEW RELATIONSHIPS - Report System Extensions
+ReportManager ..|> ISalesReport : implements
+
+@enduml
